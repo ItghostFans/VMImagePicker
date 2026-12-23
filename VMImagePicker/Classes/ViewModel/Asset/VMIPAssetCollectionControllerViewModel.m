@@ -94,7 +94,7 @@
     }];
 }
 
-#pragma mark - Update TableView
+#pragma mark - Update CollectionView
 
 - (void)collectionViewUpdate:(void(^)(void))update completion:(void (^)(BOOL finished))completion {
     if (self.collectionViewModel.collectionView) {

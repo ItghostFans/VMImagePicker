@@ -29,13 +29,13 @@
     NSError *error;
     if ([_cameraDevice lockForConfiguration:&error]) {
         if ([_cameraDevice.activeFormat isVideoStabilizationModeSupported:AVCaptureVideoStabilizationModeCinematic]) {
-            [_videoPreviewLayer.connection setPreferredVideoStabilizationMode:AVCaptureVideoStabilizationModeCinematic];
+            _videoPreviewLayer.connection.preferredVideoStabilizationMode = AVCaptureVideoStabilizationModeCinematic;
         } else if ([_cameraDevice.activeFormat isVideoStabilizationModeSupported:AVCaptureVideoStabilizationModeStandard]) {
-            [_videoPreviewLayer.connection setPreferredVideoStabilizationMode:AVCaptureVideoStabilizationModeStandard];
+            _videoPreviewLayer.connection.preferredVideoStabilizationMode = AVCaptureVideoStabilizationModeStandard;
         }
         if ([_cameraDevice isFocusPointOfInterestSupported] && [_cameraDevice isFocusModeSupported:AVCaptureFocusModeAutoFocus]) {
-            [_cameraDevice setFocusPointOfInterest:[_videoPreviewLayer captureDevicePointOfInterestForPoint:point]];
-            [_cameraDevice setFocusMode:AVCaptureFocusModeAutoFocus];
+            _cameraDevice.focusPointOfInterest = [_videoPreviewLayer captureDevicePointOfInterestForPoint:point];
+            _cameraDevice.focusMode = AVCaptureFocusModeContinuousAutoFocus;
         }
         [_cameraDevice unlockForConfiguration];
     }
@@ -76,15 +76,16 @@
             }
             NSError *error;
             if ([_cameraDevice lockForConfiguration:&error]) {
+                const CGFloat smoothFactor = 1.05f;
                 CGFloat zoomFactor = 1.0f;
                 if (pinch.scale < 1.0f) {
-                    zoomFactor = _cameraDevice.videoZoomFactor / 1.05f;
+                    zoomFactor = _cameraDevice.videoZoomFactor / smoothFactor;
                 } else
                 if (_cameraDevice.videoZoomFactor >= 1.0f) {
-                    zoomFactor = 1.05f * _cameraDevice.videoZoomFactor;
+                    zoomFactor = smoothFactor * _cameraDevice.videoZoomFactor;
                 }
                 zoomFactor = MAX(1.0f, MIN(zoomFactor, _cameraDevice.activeFormat.videoMaxZoomFactor));
-                [_cameraDevice setVideoZoomFactor:zoomFactor];
+                _cameraDevice.videoZoomFactor = zoomFactor;
                 [_cameraDevice unlockForConfiguration];
             }
             break;

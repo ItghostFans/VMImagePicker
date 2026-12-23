@@ -27,6 +27,8 @@
 @property (weak, nonatomic) UITextView *inputTextView;
 @property (weak, nonatomic) UIProgressView *progressView;
 @property (weak, nonatomic) UISlider *slider;
+
+@property (assign, nonatomic) NSInteger value;
 @end
 
 @implementation ViewController
@@ -38,6 +40,23 @@
     [self inputTextView];
     [self progressView];
     [self slider];
+    @weakify(self);
+    RACSignal *signal = [[RACSignal createSignal:^RACDisposable * _Nullable(id<RACSubscriber>  _Nonnull subscriber) {
+            [subscriber sendNext:nil];
+            [subscriber sendCompleted];
+        return [RACDisposable disposableWithBlock:^{
+        }];
+        }] subscribeOn:[RACScheduler schedulerWithPriority:(RACSchedulerPriorityBackground)]];
+    [signal subscribeNext:^(id  _Nullable x) {
+        NSLog(@"");
+    }];
+    
+    [[RACObserve(self, value) subscribeOn:[RACScheduler schedulerWithPriority:(RACSchedulerPriorityBackground)]] subscribeNext:^(id  _Nullable x) {
+        NSLog(@"");
+    }];
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        self.value = 1;
+    });
 }
 
 #pragma mark - Private
@@ -159,7 +178,7 @@
     switch (status) {
         case PHAuthorizationStatusNotDetermined: {
             [PHPhotoLibrary requestAlbumAuthorization:^(PHAuthorizationStatus status) {
-                if (NSThread.mainThread) {
+                if (NSThread.isMainThread) {
                     @strongify(self);
                     [self loadAlbumIfNeed];
                 } else {
